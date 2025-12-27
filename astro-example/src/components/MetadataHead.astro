@@ -1,0 +1,34 @@
+---
+import type { DublinCoreMetadata } from '../lib/types';
+import { dublinCoreToMetadata } from '../lib/metadata';
+import { siteConfig } from '../config/site';
+
+interface Props {
+  frontmatter: DublinCoreMetadata;
+}
+
+const { frontmatter } = Astro.props;
+const { schemaOrg, openGraph, htmlMeta } = dublinCoreToMetadata(
+  frontmatter,
+  siteConfig
+);
+---
+
+<!-- HTML Meta Tags -->
+<title>{htmlMeta.title}</title>
+{htmlMeta.description && (
+  <meta name="description" content={htmlMeta.description} />
+)}
+
+<!-- OpenGraph Tags -->
+{Object.entries(openGraph).map(([property, content]) => {
+  if (Array.isArray(content)) {
+    return content.map((value) => (
+      <meta property={property} content={value} />
+    ));
+  }
+  return <meta property={property} content={content} />;
+})}
+
+<!-- Schema.org JSON-LD -->
+<script type="application/ld+json" set:html={JSON.stringify(schemaOrg, null, 2)} />

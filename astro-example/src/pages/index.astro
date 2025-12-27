@@ -1,0 +1,60 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const allDocs = await getCollection('docs');
+const gettingStarted = allDocs.find(doc => doc.slug === 'getting-started');
+
+if (!gettingStarted) {
+  throw new Error('Getting started doc not found');
+}
+
+const { Content } = await gettingStarted.render();
+const { data: frontmatter } = gettingStarted;
+---
+
+<BaseLayout frontmatter={frontmatter}>
+  <article>
+    <header>
+      <h1>{frontmatter.title}</h1>
+      {frontmatter.description && (
+        <p class="description">{frontmatter.description}</p>
+      )}
+      <div class="meta">
+        {frontmatter.creator && (
+          <span>By {frontmatter.creator}</span>
+        )}
+        {frontmatter.date && (
+          <span>Published: {new Date(frontmatter.date).toLocaleDateString()}</span>
+        )}
+        {frontmatter.subject && (
+          <span>
+            Tags: {frontmatter.subject.split(',').map((tag: string) => tag.trim()).join(', ')}
+          </span>
+        )}
+      </div>
+    </header>
+
+    <div class="content">
+      <Content />
+    </div>
+
+    {frontmatter.contributor && (
+      <footer>
+        Contributors: {frontmatter.contributor}
+      </footer>
+    )}
+  </article>
+
+  <aside>
+    <h2>View Page Metadata</h2>
+    <p>
+      Open your browser's developer tools and inspect the page source to see:
+    </p>
+    <ul>
+      <li>Schema.org JSON-LD in the &lt;head&gt;</li>
+      <li>OpenGraph meta tags for social sharing</li>
+      <li>Standard HTML meta tags for SEO</li>
+    </ul>
+  </aside>
+</BaseLayout>
